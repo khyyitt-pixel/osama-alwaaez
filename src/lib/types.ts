@@ -10,6 +10,7 @@ export type Poem = {
   s: string
   u: number
   rel: number
+  b?: number
   v: [string, string][]
   tl: [string, number, number][]
   intro: string

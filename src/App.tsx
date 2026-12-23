@@ -65,8 +65,9 @@ export default function App() {
 
   const refreshCache = useCallback(async () => {
     const n = await cachedCount(POEMS)
-    const b = await estimate()
     const ids = await cachedIds(POEMS)
+    let b = POEMS.reduce((a, p) => a + (ids.has(p.id) ? (p.b || 0) : 0), 0)
+    if (!b) b = await estimate()
     setCache(c => ({ ...c, done: n, bytes: b }))
     setCached(ids)
     return n
@@ -121,7 +122,11 @@ export default function App() {
   useEffect(() => {
     onProgress(p => {
       setCache(c => ({ ...c, ...p }))
-      if (p.active && p.done % 8 === 0) estimate().then(b => setCache(c => ({ ...c, bytes: b })))
+      if (p.active) {
+        const q = POEMS.filter(x => x.a)
+        const b = q.slice(0, p.done).reduce((a, x) => a + (x.b || 0), 0)
+        if (b) setCache(c => ({ ...c, bytes: b }))
+      }
       if (!p.active) refreshCache()
     })
     refreshCache().then(n => {
