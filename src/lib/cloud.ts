@@ -75,3 +75,19 @@ export async function pullPoems(): Promise<any[] | null> {
   const { data } = await c.from('waaez_poems').select('*').eq('released', true)
   return data && data.length ? data : null
 }
+
+
+export type CloudState = { fav: string[]; playlists: any[] }
+
+export async function pullState(userId: string): Promise<CloudState | null> {
+  const c = await getClient()
+  if (!c) return null
+  const { data } = await c.from('waaez_state').select('data').eq('user_id', userId).maybeSingle()
+  return (data?.data as CloudState) || null
+}
+
+export async function pushState(userId: string, state: CloudState) {
+  const c = await getClient()
+  if (!c) return
+  await c.from('waaez_state').upsert({ user_id: userId, data: state, updated_at: new Date().toISOString() })
+}

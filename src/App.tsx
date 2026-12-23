@@ -3,7 +3,7 @@ import raw from './data/poems.json'
 import type { Poem } from './lib/types'
 import { AppCtx, Playlist, Settings, useApp } from './lib/store'
 import { PlayerProvider, usePlayer } from './lib/player'
-import { cloudEnabled, ensureSession, pullFavorites, pushFavorite, pushFavoritesBulk, signInWithEmail, signOut } from './lib/cloud'
+import { cloudEnabled, ensureSession, pullFavorites, pushFavorite, pullState, pushState, signInWithEmail, signOut } from './lib/cloud'
 import { cachedCount, cachedIds, clearAudio, estimate, onProgress, pauseQueue, resumeQueue, runQueue } from './lib/offline'
 import Home from './pages/Home'
 import PoemPage from './pages/PoemPage'
@@ -83,12 +83,22 @@ export default function App() {
       if (!alive || !u) return
       setUser(u)
       setSyncing(true)
-      const remote = await pullFavorites(u.id)
+      const [remote, st] = await Promise.all([pullFavorites(u.id), pullState(u.id)])
       setFav(local => {
-        const merged = Array.from(new Set([...local, ...remote]))
+        const merged = Array.from(new Set([...local, ...(st?.fav || []), ...remote]))
         ls.set('waaez.fav', merged)
-        const onlyLocal = local.filter(x => !remote.includes(x))
-        if (onlyLocal.length) pushFavoritesBulk(u.id, onlyLocal)
+        return merged
+      })
+      setPlaylists(local => {
+        const remotePls = (st?.playlists || []) as any[]
+        const byId = new Map<string, any>()
+        for (const p of remotePls) byId.set(p.id, p)
+        for (const p of local) {
+          const r = byId.get(p.id)
+          byId.set(p.id, r ? { ...r, ids: Array.from(new Set([...(r.ids || []), ...p.ids])) } : p)
+        }
+        const merged = Array.from(byId.values())
+        ls.set('waaez.pl', merged)
         return merged
       })
       setSyncing(false)
@@ -171,6 +181,12 @@ export default function App() {
   const deletePlaylist = (pid: string) => {
     setPlaylists(p => { const n = p.filter(x => x.id !== pid); ls.set('waaez.pl', n); return n })
   }
+
+  useEffect(() => {
+    if (!user || !cloudEnabled) return
+    const t = setTimeout(() => { pushState(user.id, { fav, playlists }) }, 900)
+    return () => clearTimeout(t)
+  }, [fav, playlists, user])
 
   const startCache = () => { resumeQueue(); runQueue(POEMS, { wifiOnly: settings.wifiOnly, onDone: id => setCached(s => new Set(s).add(id)) }) }
   const pauseCache = () => pauseQueue()
