@@ -7,8 +7,13 @@ export default function InstallBar() {
   const [st, setSt] = useState(() => get())
   const [steps, setSteps] = useState(false)
   const [waiting, setWaiting] = useState(false)
+  const [late, setLate] = useState(false)
 
   useEffect(() => subscribe(setSt), [])
+  useEffect(() => {
+    const t = setTimeout(() => { if (!get().evt) setLate(true) }, 8000)
+    return () => clearTimeout(t)
+  }, [])
 
   if (st.installed || hidden) return null
   const evt = st.evt
@@ -18,7 +23,9 @@ export default function InstallBar() {
     // آيفون/سفاري مفيش عندهم beforeinstallprompt خالص — بنوري الخطوات
     if (isIOS && !evt) { setSteps(true); return }
     if (!evt) {
-      // المتصفح لسه ما جهّزش العرض: بنمسك الدوسة وننفّذها أول ما يوصل
+      // المتصفح لسه ما جهّزش العرض: بنمسك الدوسة وننفّذها أول ما يوصل،
+      // ولو عدّى وقت طويل بنوري الخطوات بدل ما الزرار يفضل ساكت
+      if (late) { setSteps(true); return }
       holdTap()
       setWaiting(true)
       return
@@ -55,6 +62,7 @@ export default function InstallBar() {
                 ) : (
                   <>من كروم: دوس على النقط التلاتة <b>⋮</b> فوق على اليمين، وبعدين «إضافة إلى الشاشة الرئيسية» أو «تثبيت التطبيق».</>
                 )}
+                {!isIOS && <div style={{ marginTop: 8, fontSize: 12, color: 'var(--muted)' }}>لو التطبيق متثبت عندك خلاص، افتحه من أيقونته على شاشتك — الزرار ده بيختفي بعد التثبيت.</div>}
               </div>
               <button className="btn gold" style={{ width: '100%', marginTop: 10 }} onClick={() => setSteps(false)}>تمام</button>
             </div>
