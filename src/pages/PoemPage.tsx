@@ -1,14 +1,22 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useApp } from '../lib/store'
 import { usePlayer } from '../lib/player'
 import { Ic } from '../components/Icons'
 import { arNum } from '../lib/text'
+import EmbedPlayer, { hasEmbed } from '../components/EmbedPlayer'
 
 export default function PoemPage({ id, go }: { id: string; go: (r: string) => void }) {
   const { byId, poems, isFav, toggleFav, playlists, addToPlaylist, toast, textsReady, cached } = useApp()
   const pl = usePlayer()
   const p = byId[id]
   const curRef = useRef<HTMLDivElement | null>(null)
+  const [embed, setEmbed] = useState(false)
+  useEffect(() => {
+    if (!p) return
+    try {
+      if (sessionStorage.getItem('waaez.autoplay') === p.id) { sessionStorage.removeItem('waaez.autoplay'); setEmbed(true) }
+    } catch {}
+  }, [p?.id])
   useEffect(() => { if (curRef.current) curRef.current.scrollIntoView({ block: 'center', behavior: 'smooth' }) }, [pl.curVerse])
   if (!p) return <div className="empty"><b>القصيدة مش موجودة</b></div>
   const queue = poems.map(x => x.id)
@@ -27,26 +35,32 @@ export default function PoemPage({ id, go }: { id: string; go: (r: string) => vo
 
       <div className="poemhead">
         <h1>{p.t}</h1>
-        <div className="by">إلقاء <b>أسامة الواعظ</b>{p.p ? <> — {p.p}</> : null}</div>
+        <div className="by">إلقاء <b>أسامة الواعظ</b>{p.p && p.p !== 'أسامة الواعظ' ? <> — {p.p}</> : null}</div>
         <div className="facts">
           {p.m && <span className="fact">البحر: <b>{p.m}</b></span>}
           {p.n ? <span className="fact">الأبيات: <b>{arNum(p.n)}</b></span> : null}
           {p.d && <span className="fact">المدة: <b>{p.d}</b></span>}
-          {p.a ? (cached.has(p.id) ? <span className="fact"><b>متاح بدون نت</b></span> : null) : <span className="fact">{p.yt ? 'التسجيل على يوتيوب بس' : 'التسجيل على ساوندكلاود بس'}</span>}
+          {p.a
+            ? (cached.has(p.id) ? <span className="fact"><b>متاح بدون نت</b></span> : null)
+            : <span className="fact"><Ic.wifi style={{ width: 13, height: 13, verticalAlign: '-2px' }} /> محتاجة نت</span>}
         </div>
         <div className="actions">
           {p.a ? (
             <button className="big" onClick={() => playing ? pl.setOpen(true) : pl.play(p.id, queue)}>
               {playing && pl.playing ? <Ic.pause /> : <Ic.play />} {playing && pl.playing ? 'شغّال دلوقتي' : 'اسمع القصيدة'}
             </button>
+          ) : hasEmbed(p) ? (
+            <button className="big" onClick={() => setEmbed(v => !v)}>
+              {embed ? <Ic.pause /> : <Ic.play />} {embed ? 'اقفل المشغّل' : 'اسمع القصيدة'}
+            </button>
           ) : (
-            <a className="big" href={p.yt ? 'https://www.youtube.com/watch?v=' + p.yt : p.s} target="_blank" rel="noreferrer">
-              <Ic.ext /> {p.yt ? 'اسمعها على يوتيوب' : 'اسمعها على ساوندكلاود'}
-            </a>
+            <a className="big" href={p.s} target="_blank" rel="noreferrer"><Ic.ext /> اسمعها من المصدر</a>
           )}
           <button className="big ghost" onClick={() => { if (playlists[0]) { addToPlaylist(playlists[0].id, p.id); toast('اتضافت في ' + playlists[0].name) } else toast('اعمل قائمة من مكتبتي الأول') }} aria-label="أضف لقائمة"><Ic.plus /></button>
         </div>
       </div>
+
+      {embed && !p.a && hasEmbed(p) && <EmbedPlayer p={p} onClose={() => setEmbed(false)} />}
 
       <div className="verses">
         {p.v && p.v.length ? p.v.map((b, i) => (

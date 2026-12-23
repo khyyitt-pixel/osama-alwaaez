@@ -15,6 +15,7 @@ export type AppState = {
   cache: CacheState
   cached: Set<string>
   textsReady: boolean
+  online: boolean
   user: { id: string; email?: string } | null
   cloudOn: boolean
   signIn: (email: string) => Promise<{ ok: boolean; message?: string }>

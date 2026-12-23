@@ -10,15 +10,13 @@ export default function PoemRow({ p, i, queue, go }: { p: Poem; i?: number; queu
   const playing = player.id === p.id
   return (
     <div className={"row" + (playing ? " playing" : "")} data-id={p.id}>
-      {p.a ? (
-        <button className="pbtn" aria-label="تشغيل" onClick={e => { e.stopPropagation(); playing ? player.toggle() : player.play(p.id, queue) }}>
-          {playing && player.playing ? <Ic.pause /> : <Ic.play />}
-        </button>
-      ) : (
-        <a className="pbtn ghost" aria-label="افتح المصدر" href={p.yt ? 'https://www.youtube.com/watch?v=' + p.yt : p.s} target="_blank" rel="noreferrer" onClick={e => e.stopPropagation()}>
-          <Ic.ext />
-        </a>
-      )}
+      <button className="pbtn" aria-label="تشغيل" onClick={e => {
+        e.stopPropagation()
+        if (p.a) { playing ? player.toggle() : player.play(p.id, queue) }
+        else { try { sessionStorage.setItem('waaez.autoplay', p.id) } catch {}; go('#/p/' + p.id) }
+      }}>
+        {p.a && playing && player.playing ? <Ic.pause /> : <Ic.play />}
+      </button>
       <div className="meta" onClick={() => go('#/p/' + p.id)} style={{ cursor: 'pointer' }}>
         <b>{p.t}</b>
         <div className="sub">
@@ -27,7 +25,7 @@ export default function PoemRow({ p, i, queue, go }: { p: Poem; i?: number; queu
           {p.m && <span>{p.m}</span>}
           {p.n ? <><i className="dot" /><span>{arNum(p.n)} بيت</span></> : null}
           {p.d && <><i className="dot" /><span>{p.d}</span></>}
-          {!p.a && <span className="badge off">يوتيوب</span>}
+          {!p.a && <span className="badge off net" title="محتاجة اتصال بالنت — مش أوفلاين"><Ic.wifi /> نت</span>}
         </div>
       </div>
       <button className={'heart' + (isFav(p.id) ? ' on' : '')} aria-label="المفضلة" onClick={() => toggleFav(p.id)}>

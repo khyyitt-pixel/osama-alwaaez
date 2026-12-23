@@ -198,7 +198,7 @@ export default function App() {
   const clearCache = async () => { await clearAudio(); setCached(new Set()); setCache(c => ({ ...c, done: 0, bytes: 0 })); toast('اتمسح كل اللي متحمّل') }
 
   const value = {
-    poems: POEMS, byId: BY, fav, playlists, settings, recent, cache, cached, toast, textsReady: !!texts,
+    poems: POEMS, byId: BY, fav, playlists, settings, recent, cache, cached, toast, textsReady: !!texts, online,
     user, cloudOn: cloudEnabled, signIn, signOutUser, syncing,
     toggleFav, isFav: (id: string) => fav.includes(id), addPlaylist, addToPlaylist, removeFromPlaylist, deletePlaylist,
     setSettings, refreshCache, clearCache, startCache, pauseCache,
