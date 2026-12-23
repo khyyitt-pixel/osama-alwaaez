@@ -71,7 +71,7 @@ export default function SettingsPage() {
         <div style={{ display: 'flex', gap: 8, marginTop: 12 }}>
           {cache.active
             ? <button className="btn" onClick={pauseCache}>وقّف شوية</button>
-            : <button className="btn gold" onClick={startCache}>كمّل التحميل</button>}
+            : cache.done < total ? <button className="btn gold" onClick={startCache}>كمّل التحميل</button> : null}
           <button className="btn danger" onClick={clearCache}>امسح اللي متحمّل</button>
         </div>
       </div>
