@@ -61,7 +61,7 @@ export default function SettingsPage() {
 
       <div className="card">
         <h3>الاستماع بدون نت</h3>
-        <p>التطبيق بينزّل الإلقاءات على جهازك لوحده، من غير ما تدوس على حاجة. أول ما تفتح التطبيق بيبدأ بليستتك الأول وبعدين الباقي.</p>
+        <p>التطبيق بينزّل الإلقاءات على جهازك لوحده، من غير ما تدوس على حاجة، وبيبدأ بالقصايد اللي ليها تسجيل الأول.</p>
         <div className="progress"><i style={{ width: pct + '%' }} /></div>
         <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 11.5, color: 'var(--muted)' }}>
           <span>{cache.active ? 'بيتحمّل دلوقتي' : pct >= 100 ? 'كل حاجة على جهازك' : 'متوقف'} · {arNum(cache.done)} من {arNum(total)}</span>
