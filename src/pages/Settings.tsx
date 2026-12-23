@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { useApp } from '../lib/store'
 import { Ic } from '../components/Icons'
 import { arNum } from '../lib/text'
-import { clearPrompt, get, subscribe } from '../lib/install'
+import { cancelHold, fire, get, holdTap, subscribe } from '../lib/install'
 
 export default function SettingsPage() {
   const { cache, settings, setSettings, clearCache, startCache, pauseCache, poems, user, cloudOn, signIn, signOutUser, syncing, toast } = useApp()
@@ -10,11 +10,34 @@ export default function SettingsPage() {
   const [sent, setSent] = useState('')
   const [busy, setBusy] = useState(false)
   const [inst, setInst] = useState(() => get())
+  const [instWait, setInstWait] = useState(false)
+  const [instSteps, setInstSteps] = useState(false)
   const total = poems.filter(p => p.a).length
   const pct = total ? Math.round((cache.done / total) * 100) : 0
   const mb = (cache.bytes / (1024 * 1024))
 
   useEffect(() => subscribe(setInst), [])
+
+  const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent)
+
+  // نفس مسار زرار البيت: دوسة واحدة بتنفّذ نافذة التثبيت الحقيقية،
+  // ولو المتصفح لسه ما جهّزهاش بنمسك الدوسة وننفّذها أول ما توصل،
+  // وبعد ٨ ثواني من غير عرض بنوري الخطوات اليدوية بدل ما الزرار يفضل ساكت.
+  const goInstall = async () => {
+    if (isIOS && !inst.evt) { setInstSteps(true); return }
+    if (!inst.evt) {
+      holdTap()
+      setInstWait(true)
+      setTimeout(() => {
+        if (!get().evt) { setInstWait(false); setInstSteps(true) }
+      }, 8000)
+      return
+    }
+    setInstWait(false)
+    cancelHold()
+    const r = await fire()
+    if (r === 'no-event') setInstSteps(true)
+  }
 
   return (
     <>
@@ -87,10 +110,15 @@ export default function SettingsPage() {
           <h3>ثبّت التطبيق على الشاشة</h3>
           <p>زي أي تطبيق: يفتح لوحده بدون شريط المتصفح، ويشتغل من غير نت.</p>
           <div style={{ marginTop: 10 }}>
-            {inst.evt
-              ? <button className="btn gold" onClick={async () => { inst.evt.prompt(); clearPrompt() }}>ثبّت دلوقتي</button>
-              : <p style={{ fontSize: 12, color: 'var(--muted)' }}>من قائمة المتصفح (⋮) اختار «إضافة إلى الشاشة الرئيسية».</p>}
+            <button className="btn gold" style={{ width: '100%' }} onClick={goInstall}>{instWait ? '…' : 'ثبّت دلوقتي'}</button>
           </div>
+          {instSteps && (
+            <p style={{ fontSize: 12, color: 'var(--muted)', marginTop: 8 }}>
+              {isIOS
+                ? 'من سفاري: دوس على زرار المشاركة ⤴ تحت، وبعدين «إضافة إلى الشاشة الرئيسية» → «إضافة».'
+                : 'من كروم: دوس على النقط التلاتة ⋮ فوق على اليمين، وبعدين «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية». ولو التطبيق متثبت عندك خلاص، افتحه من أيقونته على شاشتك.'}
+            </p>
+          )}
         </div>
       )}
 
