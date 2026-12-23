@@ -36,7 +36,37 @@ export function markInstalled() {
 export function setPrompt(e: any) {
   if (state.installed) return
   emit({ evt: e })
+  if (pending) { pending = false; fire() }
 }
+
+let pending = false
+let firing = false
+
+/** ينفّذ نافذة التثبيت الحقيقية. بيرجّع: prompted / no-event / busy */
+export async function fire(): Promise<'prompted' | 'no-event' | 'busy'> {
+  if (state.installed) return 'no-event'
+  const e = state.evt
+  if (!e) return 'no-event'
+  if (firing) return 'busy'
+  firing = true
+  try {
+    e.prompt()
+    let choice: any = null
+    try { choice = await e.userChoice } catch {}
+    emit({ evt: null })
+    if (choice && choice.outcome === 'accepted') markInstalled()
+    return 'prompted'
+  } catch {
+    emit({ evt: null })
+    return 'no-event'
+  } finally {
+    firing = false
+  }
+}
+
+/** لو المستخدم دوس قبل ما المتصفح يجهّز العرض، بننفّذه أول ما يوصل */
+export function holdTap() { pending = true }
+export function cancelHold() { pending = false }
 
 export function clearPrompt() { emit({ evt: null }) }
 
