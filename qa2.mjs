@@ -1,0 +1,21 @@
+import puppeteer from 'puppeteer-core'
+const b = await puppeteer.launch({ executablePath: '/usr/bin/google-chrome', headless: 'new', args: ['--no-sandbox','--disable-gpu'], defaultViewport: { width: 390, height: 844, isMobile: true } })
+const p = await b.newPage()
+await p.goto('https://osama-alwaaez.vercel.app/?qa=2', { waitUntil: 'load', timeout: 30000 })
+await new Promise(r=>setTimeout(r, 7000))
+// click poet chip from the chips row
+const chips = await p.evaluate(() => [...document.querySelectorAll('.chips .chip')].map(c=>c.textContent.replace(/\s+/g,' ').trim()))
+await p.evaluate(() => { [...document.querySelectorAll('.chips .chip')].find(c=>c.textContent.includes('شَوقي'))?.click() })
+await new Promise(r=>setTimeout(r, 900))
+const r1 = await p.evaluate(() => ({ rows: document.querySelectorAll('.list .row').length, head: document.querySelector('.sectionhead h2')?.textContent, count: document.querySelector('.sectionhead span')?.textContent }))
+// via sheet
+await p.evaluate(() => { location.reload() }); await new Promise(r=>setTimeout(r, 6000))
+await p.evaluate(() => { document.querySelector('.top .iconbtn')?.click() }); await new Promise(r=>setTimeout(r, 900))
+const sheetChips = await p.evaluate(() => [...document.querySelectorAll('.sheet .chip')].slice(0,6).map(c=>c.textContent.replace(/\s+/g,' ').trim()))
+await p.evaluate(() => { const c=[...document.querySelectorAll('.sheet .chip')].find(c=>c.textContent.includes('شَوقي')); c && c.click() })
+await new Promise(r=>setTimeout(r, 700))
+const r2 = await p.evaluate(() => ({ head: document.querySelector('.sectionhead h2')?.textContent, rows: document.querySelectorAll('.list .row').length }))
+await p.evaluate(() => { [...document.querySelectorAll('.sheet .btn')].find(b=>b.textContent.includes('تمام'))?.click() }); await new Promise(r=>setTimeout(r, 700))
+const r3 = await p.evaluate(() => ({ head: document.querySelector('.sectionhead h2')?.textContent, rows: document.querySelectorAll('.list .row').length, titles: [...document.querySelectorAll('.list .row .meta b')].slice(0,3).map(x=>x.textContent) }))
+console.log(JSON.stringify({ chips, r1, sheetChips, r2, r3 }, null, 2))
+await b.close()

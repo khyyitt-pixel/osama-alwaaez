@@ -15,7 +15,7 @@ export default function PoemRow({ p, i, queue, go }: { p: Poem; i?: number; queu
           {playing && player.playing ? <Ic.pause /> : <Ic.play />}
         </button>
       ) : (
-        <a className="pbtn ghost" aria-label="افتح على يوتيوب" href={'https://www.youtube.com/watch?v=' + p.yt} target="_blank" rel="noreferrer" onClick={e => e.stopPropagation()}>
+        <a className="pbtn ghost" aria-label="افتح المصدر" href={p.yt ? 'https://www.youtube.com/watch?v=' + p.yt : p.s} target="_blank" rel="noreferrer" onClick={e => e.stopPropagation()}>
           <Ic.ext />
         </a>
       )}
