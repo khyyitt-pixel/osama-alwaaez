@@ -34,6 +34,8 @@ const LS_POS = 'waaez.pos'
 export function PlayerProvider({ poems, byId, children, onPlay }: { poems: Poem[]; byId: Record<string, Poem>; children: ReactNode; onPlay?: (id: string) => void }) {
   const audioRef = useRef<HTMLAudioElement | null>(null)
   const [st, setSt] = useState<PlayerState>({ id: null, queue: [], playing: false, time: 0, dur: 0, rate: 1, open: false, curVerse: -1, error: '' })
+  const stRef = useRef(st)
+  stRef.current = st
 
   if (!audioRef.current && typeof Audio !== 'undefined') {
     const a = new Audio()
@@ -51,7 +53,16 @@ export function PlayerProvider({ poems, byId, children, onPlay }: { poems: Poem[
     const a = audioRef.current
     if (!a) return
     const onTime = () => setSt(s => ({ ...s, time: a.currentTime, dur: isFinite(a.duration) ? a.duration : s.dur }))
-    const onEnd = () => { setSt(s => { const nx = s.queue[s.queue.indexOf(s.id || '') + 1]; if (nx) { setTimeout(() => play(nx), 30); return { ...s, playing: false } } return { ...s, playing: false } }) }
+    const onEnd = () => {
+      const s0 = stRef.current
+      const cur = s0.id
+      try { a.currentTime = 0 } catch {}
+      if (cur) clearPos(cur)
+      setSt(s => ({ ...s, playing: false, time: 0 }))
+      const i = s0.queue.indexOf(cur || '')
+      const nx = i >= 0 ? s0.queue[i + 1] : null
+      if (nx) setTimeout(() => playRef.current(nx, s0.queue), 150)
+    }
     const onPlay = () => setSt(s => ({ ...s, playing: true, error: '' }))
     const onPause = () => setSt(s => ({ ...s, playing: false }))
     const onErr = () => setSt(s => ({ ...s, playing: false, error: navigator.onLine ? 'مش قادر يشغّل التسجيل' : 'التسجيل ده لسه ما اتحمّلش على الجهاز' }))
@@ -69,6 +80,14 @@ export function PlayerProvider({ poems, byId, children, onPlay }: { poems: Poem[
     }
   }, [])
 
+  const clearPos = (id: string) => {
+    try {
+      const all = JSON.parse(localStorage.getItem(LS_POS) || '{}')
+      delete all[id]
+      localStorage.setItem(LS_POS, JSON.stringify(all))
+    } catch {}
+  }
+
   const savePos = (id: string, t: number) => {
     try {
       const all = JSON.parse(localStorage.getItem(LS_POS) || '{}')
@@ -81,17 +100,21 @@ export function PlayerProvider({ poems, byId, children, onPlay }: { poems: Poem[
     const p = byId[id]
     const a = audioRef.current
     if (!p || !a) return
-    if (!p.a) { setSt(s => ({ ...s, id, open: true, error: 'التسجيل ده على يوتيوب بس', playing: false, queue: queue || s.queue })); return }
+    if (!p.a) { setSt(s => ({ ...s, id, error: 'التسجيل ده على يوتيوب بس', playing: false, queue: queue || s.queue })); return }
     const same = st.id === id
-    setSt(s => ({ ...s, id, queue: queue && queue.length ? queue : (s.queue.includes(id) ? s.queue : [id]), open: true, error: '', curVerse: -1 }))
+    setSt(s => ({ ...s, id, queue: queue && queue.length ? queue : (s.queue.includes(id) ? s.queue : [id]), error: '', curVerse: -1 }))
     if (!same) {
       a.src = p.a
       try {
         const all = JSON.parse(localStorage.getItem(LS_POS) || '{}')
-        a.currentTime = all[id] || 0
+        const saved = all[id] || 0
+        a.currentTime = saved > 0 ? saved : 0
       } catch {}
       a.playbackRate = st.rate
     }
+    try {
+      if (a.duration && isFinite(a.duration) && a.currentTime >= a.duration - 0.4) a.currentTime = 0
+    } catch {}
     a.play().catch(() => setSt(s => ({ ...s, playing: false, error: 'مش قادر يشغّل التسجيل' })))
     onPlay?.(id)
     if ('mediaSession' in navigator) {
@@ -105,12 +128,17 @@ export function PlayerProvider({ poems, byId, children, onPlay }: { poems: Poem[
     }
   }
 
+  const playRef = useRef(play)
+  playRef.current = play
+
   const toggle = () => {
     const a = audioRef.current
     if (!a) return
     if (!st.id) return
-    if (a.paused) a.play().catch(() => {})
-    else a.pause()
+    if (a.paused) {
+      try { if (a.duration && isFinite(a.duration) && a.currentTime >= a.duration - 0.4) a.currentTime = 0 } catch {}
+      a.play().catch(() => {})
+    } else a.pause()
   }
 
   const next = () => {
@@ -152,7 +180,12 @@ export function PlayerProvider({ poems, byId, children, onPlay }: { poems: Poem[
   useEffect(() => {
     const a = audioRef.current
     if (!a) return
-    const iv = setInterval(() => { if (st.id && !a.paused) savePos(st.id, a.currentTime) }, 4000)
+    const iv = setInterval(() => {
+      if (!st.id || a.paused) return
+      const d = a.duration
+      if (d && isFinite(d) && a.currentTime > d - 2) return
+      savePos(st.id, a.currentTime)
+    }, 4000)
     return () => clearInterval(iv)
   }, [st.id])
 
