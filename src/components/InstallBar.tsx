@@ -34,7 +34,7 @@ export default function InstallBar() {
   return (
     <>
       <div className="installbar">
-        <div className="ic"><img src="/icons/icon-192.png" alt="" /></div>
+        <div className="ic"><img src="/icons/icon-192.png?v=2" alt="" /></div>
         <div className="tx"><b>ثبّت التطبيق على شاشتك</b>يفتح لوحده، ويشتغل بدون نت.</div>
         <button className="cta" onClick={go}>تثبيت</button>
         <button className="x" aria-label="إخفاء" onClick={() => { setHidden(true); localStorage.setItem('waaez.insthide', '1') }}><Ic.close /></button>

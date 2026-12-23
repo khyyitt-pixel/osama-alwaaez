@@ -5,7 +5,7 @@ self.addEventListener('install', e => {
   self.skipWaiting()
   e.waitUntil((async () => {
     const c = await caches.open(SHELL)
-    try { await c.addAll(['/', '/index.html', '/manifest.webmanifest', '/icons/icon-192.png']) } catch (err) {}
+    try { await c.addAll(['/', '/index.html', '/manifest.webmanifest', '/icons/icon-192.png?v=2']) } catch (err) {}
     try {
       const r = await fetch('/sw-manifest.json', { cache: 'no-store' })
       if (r.ok) {

@@ -16,7 +16,7 @@ export default function Library({ go }: { go: (r: string) => void }) {
   return (
     <>
       <div className="top">
-        <div className="mark"><img src="/icons/icon-192.png" alt="أسامة الواعظ" /></div>
+        <div className="mark"><img src="/icons/icon-192.png?v=2" alt="أسامة الواعظ" /></div>
         <div className="brand"><b>مكتبتي</b><span>المفضلة وقوائم التشغيل</span></div>
       </div>
 
