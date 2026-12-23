@@ -45,7 +45,9 @@ export function initInstall() {
   if (started) return
   started = true
 
-  if (readFlag() || standalone()) emit({ installed: true })
+  // لو اتفتح كتطبيق متثبت (آيفون ما بيبعتش appinstalled) نعتبره متثبت ونسجّلها
+  if (standalone()) markInstalled()
+  else if (readFlag()) emit({ installed: true })
 
   window.addEventListener('appinstalled', () => markInstalled())
 
