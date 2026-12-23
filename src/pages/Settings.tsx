@@ -2,24 +2,19 @@ import { useEffect, useState } from 'react'
 import { useApp } from '../lib/store'
 import { Ic } from '../components/Icons'
 import { arNum } from '../lib/text'
+import { clearPrompt, get, subscribe } from '../lib/install'
 
 export default function SettingsPage() {
   const { cache, settings, setSettings, clearCache, startCache, pauseCache, poems, user, cloudOn, signIn, signOutUser, syncing, toast } = useApp()
   const [email, setEmail] = useState('')
   const [sent, setSent] = useState('')
   const [busy, setBusy] = useState(false)
-  const [installEvt, setInstallEvt] = useState<any>(null)
-  const [installed, setInstalled] = useState(false)
+  const [inst, setInst] = useState(() => get())
   const total = poems.filter(p => p.a).length
   const pct = total ? Math.round((cache.done / total) * 100) : 0
   const mb = (cache.bytes / (1024 * 1024))
 
-  useEffect(() => {
-    const h = (e: any) => { e.preventDefault(); setInstallEvt(e) }
-    window.addEventListener('beforeinstallprompt', h)
-    if (matchMedia('(display-mode: standalone)').matches) setInstalled(true)
-    return () => window.removeEventListener('beforeinstallprompt', h)
-  }, [])
+  useEffect(() => subscribe(setInst), [])
 
   return (
     <>
@@ -87,13 +82,13 @@ export default function SettingsPage() {
         </div>
       </div>
 
-      {!installed && (
+      {!inst.installed && (
         <div className="card">
           <h3>ثبّت التطبيق على الشاشة</h3>
           <p>زي أي تطبيق: يفتح لوحده بدون شريط المتصفح، ويشتغل من غير نت.</p>
           <div style={{ marginTop: 10 }}>
-            {installEvt
-              ? <button className="btn gold" onClick={async () => { installEvt.prompt(); setInstallEvt(null) }}>ثبّت دلوقتي</button>
+            {inst.evt
+              ? <button className="btn gold" onClick={async () => { inst.evt.prompt(); clearPrompt() }}>ثبّت دلوقتي</button>
               : <p style={{ fontSize: 12, color: 'var(--muted)' }}>من قائمة المتصفح (⋮) اختار «إضافة إلى الشاشة الرئيسية».</p>}
           </div>
         </div>

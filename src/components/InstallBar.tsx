@@ -1,31 +1,23 @@
 import { useEffect, useState } from 'react'
 import { Ic } from './Icons'
+import { clearPrompt, get, subscribe } from '../lib/install'
 
 export default function InstallBar() {
-  const [evt, setEvt] = useState<any>(null)
   const [hidden, setHidden] = useState(() => localStorage.getItem('waaez.insthide') === '1')
-  const [installed, setInstalled] = useState(false)
+  const [st, setSt] = useState(() => get())
   const [steps, setSteps] = useState(false)
 
-  useEffect(() => {
-    if (matchMedia('(display-mode: standalone)').matches || (navigator as any).standalone) { setInstalled(true); return }
-    const pick = () => { const e = (window as any).__bip; if (e) setEvt(e) }
-    pick()
-    const t = setInterval(pick, 800)
-    const done = () => { setInstalled(true); setEvt(null) }
-    window.addEventListener('appinstalled', done)
-    const off = setTimeout(() => clearInterval(t), 12000)
-    return () => { clearInterval(t); clearTimeout(off); window.removeEventListener('appinstalled', done) }
-  }, [])
+  useEffect(() => subscribe(setSt), [])
 
-  if (installed || hidden) return null
+  if (st.installed || hidden) return null
+  const evt = st.evt
   const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent)
 
   const go = async () => {
     if (evt) {
       evt.prompt()
       try { await evt.userChoice } catch {}
-      setEvt(null)
+      clearPrompt()
       return
     }
     setSteps(true)
