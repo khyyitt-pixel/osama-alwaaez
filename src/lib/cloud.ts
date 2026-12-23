@@ -22,13 +22,25 @@ export async function currentUser(): Promise<{ id: string; email?: string } | nu
   return data?.user ? { id: data.user.id, email: data.user.email } : null
 }
 
+/** حساب الجهاز: جلسة مجهولة على السيرفر، بتحفظ المفضلة وترجّعها على نفس الجهاز/المتصفح. */
+export async function ensureSession(): Promise<{ id: string; email?: string } | null> {
+  const c = await getClient()
+  if (!c) return null
+  try {
+    const { data } = await c.auth.getSession()
+    if (data?.session?.user) return { id: data.session.user.id, email: data.session.user.email }
+    const { data: d2, error } = await c.auth.signInAnonymously()
+    if (error || !d2?.user) return null
+    return { id: d2.user.id, email: d2.user.email }
+  } catch {
+    return null
+  }
+}
+
 export async function signInWithEmail(email: string): Promise<{ ok: boolean; message?: string }> {
   const c = await getClient()
   if (!c) return { ok: false, message: 'السيرفر مش متظبط' }
-  const { error } = await c.auth.signInWithOtp({
-    email,
-    options: { emailRedirectTo: location.origin + location.pathname },
-  })
+  const { error } = await c.auth.updateUser({ email })
   return error ? { ok: false, message: error.message } : { ok: true }
 }
 

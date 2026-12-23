@@ -15,6 +15,11 @@ export type AppState = {
   cache: CacheState
   cached: Set<string>
   textsReady: boolean
+  user: { id: string; email?: string } | null
+  cloudOn: boolean
+  signIn: (email: string) => Promise<{ ok: boolean; message?: string }>
+  signOutUser: () => Promise<void>
+  syncing: boolean
   toast: (msg: string) => void
   toggleFav: (id: string) => void
   isFav: (id: string) => boolean

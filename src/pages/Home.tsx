@@ -9,7 +9,7 @@ import { arNum } from '../lib/text'
 export default function Home({ go }: { go: (r: string) => void }) {
   const { poems, fav, cache } = useApp()
   const [q, setQ] = useState('')
-  const [only, setOnly] = useState<'all' | 'list' | 'fav'>('all')
+  const [only, setOnly] = useState<'all' | 'list' | 'fav' | 'audio'>('all')
   const [poet, setPoet] = useState('')
   const [meter, setMeter] = useState('')
   const [sheet, setSheet] = useState(false)
@@ -59,7 +59,7 @@ export default function Home({ go }: { go: (r: string) => void }) {
 
       <div className="chips">
         <button className={'chip' + (only === 'all' ? ' on' : '')} onClick={() => setOnly('all')}>كل القصائد <small>{arNum(poems.length)}</small></button>
-        <button className={'chip' + (only === 'list' ? ' on' : '')} onClick={() => setOnly('list')}>اللي في ليستتك <small>{arNum(poems.filter(p => p.u).length)}</small></button>
+        <button className={'chip' + (only === 'audio' ? ' on' : '')} onClick={() => setOnly('audio')}>فيها تسجيل <small>{arNum(poems.filter(p => p.a).length)}</small></button>
         <button className={'chip' + (only === 'fav' ? ' on' : '')} onClick={() => setOnly('fav')}>المفضلة <small>{arNum(fav.length)}</small></button>
         {poets.slice(0, 4).map(([n, c]) => (
           <button key={n} className={'chip' + (poet === n ? ' on' : '')} onClick={() => setPoet(poet === n ? '' : n)}>{n} <small>{arNum(c)}</small></button>
@@ -75,7 +75,7 @@ export default function Home({ go }: { go: (r: string) => void }) {
       )}
 
       <div className="sectionhead">
-        <h2>{poet || meter ? [poet, meter].filter(Boolean).join(' · ') : only === 'fav' ? 'اللي بتحبه' : only === 'list' ? 'ليستتك' : 'الفهرس'}</h2>
+        <h2>{poet || meter ? [poet, meter].filter(Boolean).join(' · ') : only === 'fav' ? 'اللي بتحبه' : only === 'audio' ? 'فيها تسجيل' : 'الفهرس'}</h2>
         <span>{arNum(list.length)} قصيدة</span>
       </div>
 

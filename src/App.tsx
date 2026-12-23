@@ -3,6 +3,7 @@ import raw from './data/poems.json'
 import type { Poem } from './lib/types'
 import { AppCtx, Playlist, Settings, useApp } from './lib/store'
 import { PlayerProvider, usePlayer } from './lib/player'
+import { cloudEnabled, ensureSession, pullFavorites, pushFavorite, pushFavoritesBulk, signInWithEmail, signOut } from './lib/cloud'
 import { cachedCount, cachedIds, clearAudio, estimate, onProgress, pauseQueue, resumeQueue, runQueue } from './lib/offline'
 import Home from './pages/Home'
 import PoemPage from './pages/PoemPage'
@@ -40,6 +41,8 @@ export default function App() {
   const [recent, setRecent] = useState<{ id: string; at: number }[]>(() => ls.get('waaez.recent', []))
   const [cached, setCached] = useState<Set<string>>(new Set())
   const [texts, setTexts] = useState<Record<string, any> | null>(null)
+  const [user, setUser] = useState<{ id: string; email?: string } | null>(null)
+  const [syncing, setSyncing] = useState(false)
   const [cache, setCache] = useState({ done: 0, total: POEMS.filter(p => p.a).length, active: false, bytes: 0, current: '' })
   const [toastMsg, setToastMsg] = useState('')
   const [online, setOnline] = useState(navigator.onLine)
@@ -72,6 +75,29 @@ export default function App() {
   useEffect(() => {
     import('./data/texts.json').then(m => setTexts((m as any).default)).catch(() => setTexts({}))
   }, [])
+
+  useEffect(() => {
+    if (!cloudEnabled) return
+    let alive = true
+    ensureSession().then(async u => {
+      if (!alive || !u) return
+      setUser(u)
+      setSyncing(true)
+      const remote = await pullFavorites(u.id)
+      setFav(local => {
+        const merged = Array.from(new Set([...local, ...remote]))
+        ls.set('waaez.fav', merged)
+        const onlyLocal = local.filter(x => !remote.includes(x))
+        if (onlyLocal.length) pushFavoritesBulk(u.id, onlyLocal)
+        return merged
+      })
+      setSyncing(false)
+    })
+    return () => { alive = false }
+  }, [])
+
+  const signIn = async (email: string) => signInWithEmail(email)
+  const signOutUser = async () => { await signOut(); setUser(null) }
 
   const BY = useMemo(() => {
     const m: Record<string, Poem> = {}
@@ -119,8 +145,10 @@ export default function App() {
 
   const toggleFav = (id: string) => {
     setFav(f => {
-      const n = f.includes(id) ? f.filter(x => x !== id) : [...f, id]
+      const on = !f.includes(id)
+      const n = on ? [...f, id] : f.filter(x => x !== id)
       ls.set('waaez.fav', n)
+      if (user) pushFavorite(user.id, id, on)
       return n
     })
   }
@@ -150,6 +178,7 @@ export default function App() {
 
   const value = {
     poems: POEMS, byId: BY, fav, playlists, settings, recent, cache, cached, toast, textsReady: !!texts,
+    user, cloudOn: cloudEnabled, signIn, signOutUser, syncing,
     toggleFav, isFav: (id: string) => fav.includes(id), addPlaylist, addToPlaylist, removeFromPlaylist, deletePlaylist,
     setSettings, refreshCache, clearCache, startCache, pauseCache,
   }

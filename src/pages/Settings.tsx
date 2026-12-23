@@ -4,7 +4,10 @@ import { Ic } from '../components/Icons'
 import { arNum } from '../lib/text'
 
 export default function SettingsPage() {
-  const { cache, settings, setSettings, clearCache, startCache, pauseCache, poems } = useApp()
+  const { cache, settings, setSettings, clearCache, startCache, pauseCache, poems, user, cloudOn, signIn, signOutUser, syncing, toast } = useApp()
+  const [email, setEmail] = useState('')
+  const [sent, setSent] = useState('')
+  const [busy, setBusy] = useState(false)
   const [installEvt, setInstallEvt] = useState<any>(null)
   const [installed, setInstalled] = useState(false)
   const total = poems.filter(p => p.a).length
@@ -24,6 +27,37 @@ export default function SettingsPage() {
         <div className="mark"><img src="/icons/icon-192.png?v=2" alt="أسامة الواعظ" /></div>
         <div className="brand"><b>الإعدادات</b><span>التحميل والتطبيق</span></div>
       </div>
+
+      {cloudOn && (
+        <div className="card">
+          <h3>الحساب والمزامنة</h3>
+          {user ? (
+            <>
+              <p>المفضلة محفوظة على جهازك ومتزامنة مع السيرفر كمان، فمش بتضيع لو مسحت بيانات المتصفح.</p>
+              <div className="line" style={{ marginTop: 10 }}>
+                <div><b>{user.email || 'حساب الجهاز'}</b><small>{syncing ? 'بيزامن…' : 'متزامن مع السيرفر'}</small></div>
+                <button className="btn" onClick={async () => { await signOutUser(); toast('اتفصل') }}>فصل</button>
+              </div>
+            </>
+          ) : (
+            <>
+              <p>المفضلة والقوايم محفوظة على جهازك. لو دخلت بحسابك، المفضلة بتتزامن مع السيرفر وتلاقيها على أي جهاز.</p>
+              <div className="line" style={{ gap: 8, marginTop: 10 }}>
+                <input value={email} onChange={e => setEmail(e.target.value)} placeholder="إيميلك" inputMode="email"
+                  style={{ flex: 1, height: 40, borderRadius: 10, border: '1px solid var(--line2)', background: 'rgba(255,255,255,.04)', color: 'var(--ink)', padding: '0 12px', fontSize: 13, direction: 'ltr', textAlign: 'left' }} />
+                <button className="btn gold" disabled={busy || !email.includes('@')} onClick={async () => {
+                  setBusy(true)
+                  const r = await signIn(email.trim())
+                  setBusy(false)
+                  setSent(r.ok ? 'بعتنا رابط الدخول على إيميلك — افتحه من نفس الجهاز.' : (r.message || 'حصلت مشكلة'))
+                  if (r.ok) toast('شوف إيميلك')
+                }}>{busy ? '…' : 'ابعت رابط'}</button>
+              </div>
+              {sent && <p style={{ marginTop: 8, fontSize: 12, color: 'var(--gold2)' }}>{sent}</p>}
+            </>
+          )}
+        </div>
+      )}
 
       <div className="card">
         <h3>الاستماع بدون نت</h3>
