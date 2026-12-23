@@ -55,19 +55,24 @@ export async function cachedCount(poems: Poem[]): Promise<number> {
 async function store(url: string): Promise<boolean> {
   const c = await caches.open(AUDIO_CACHE)
   if (await c.match(url)) return true
-  try {
-    const res = await fetch(url, { mode: 'cors', credentials: 'omit' })
-    if (!res.ok) throw new Error('bad status ' + res.status)
-    await c.put(url, res.clone())
-    return true
-  } catch {
+  const sameOrigin = new URL(url, location.href).origin === location.origin
+  if (sameOrigin) {
     try {
-      const res = await fetch(url, { mode: 'no-cors', credentials: 'omit' })
-      await c.put(url, res)
+      const res = await fetch(url, { credentials: 'omit' })
+      if (!res.ok) return false
+      await c.put(url, res.clone())
       return true
     } catch {
       return false
     }
+  }
+  // مصادر خارجية بدون CORS: بنخزّن الرد كـopaque، وده بيشتغل للتشغيل بدون نت
+  try {
+    const res = await fetch(url, { mode: 'no-cors', credentials: 'omit' })
+    await c.put(url, res)
+    return true
+  } catch {
+    return false
   }
 }
 

@@ -98,12 +98,24 @@ export default function App() {
   }, [])
 
   useEffect(() => {
-    const on = () => { setOnline(navigator.onLine); if (navigator.onLine && settings.autoCache) { resumeQueue(); runQueue(POEMS, { wifiOnly: settings.wifiOnly, onDone: id => setCached(s => new Set(s).add(id)) }) } }
+    const kick = () => {
+      if (!navigator.onLine || !settings.autoCache) return
+      if (cache.done >= POEMS.filter(p => p.a).length) return
+      resumeQueue()
+      runQueue(POEMS, { wifiOnly: settings.wifiOnly, onDone: id => setCached(s => new Set(s).add(id)) })
+    }
+    const vis = () => { if (document.visibilityState === 'visible') kick() }
+    document.addEventListener('visibilitychange', vis)
+    const on = () => { setOnline(navigator.onLine); kick() }
     const off = () => setOnline(false)
     window.addEventListener('online', on)
     window.addEventListener('offline', off)
-    return () => { window.removeEventListener('online', on); window.removeEventListener('offline', off) }
-  }, [settings])
+    return () => {
+      window.removeEventListener('online', on)
+      window.removeEventListener('offline', off)
+      document.removeEventListener('visibilitychange', vis)
+    }
+  }, [settings, cache.done])
 
   const toggleFav = (id: string) => {
     setFav(f => {
