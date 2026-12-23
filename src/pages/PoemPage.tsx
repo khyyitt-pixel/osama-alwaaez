@@ -32,12 +32,18 @@ export default function PoemPage({ id, go }: { id: string; go: (r: string) => vo
           {p.m && <span className="fact">البحر: <b>{p.m}</b></span>}
           {p.n ? <span className="fact">الأبيات: <b>{arNum(p.n)}</b></span> : null}
           {p.d && <span className="fact">المدة: <b>{p.d}</b></span>}
-          {p.a ? (cached.has(p.id) ? <span className="fact"><b>متاح بدون نت</b></span> : null) : <span className="fact">التسجيل على يوتيوب</span>}
+          {p.a ? (cached.has(p.id) ? <span className="fact"><b>متاح بدون نت</b></span> : null) : <span className="fact">التسجيل على يوتيوب بس</span>}
         </div>
         <div className="actions">
-          <button className="big" onClick={() => playing ? pl.setOpen(true) : pl.play(p.id, queue)}>
-            {playing && pl.playing ? <Ic.pause /> : <Ic.play />} {playing && pl.playing ? 'شغّال دلوقتي' : 'اسمع القصيدة'}
-          </button>
+          {p.a ? (
+            <button className="big" onClick={() => playing ? pl.setOpen(true) : pl.play(p.id, queue)}>
+              {playing && pl.playing ? <Ic.pause /> : <Ic.play />} {playing && pl.playing ? 'شغّال دلوقتي' : 'اسمع القصيدة'}
+            </button>
+          ) : (
+            <a className="big" href={'https://www.youtube.com/watch?v=' + p.yt} target="_blank" rel="noreferrer">
+              <Ic.ext /> اسمعها على يوتيوب
+            </a>
+          )}
           <button className="big ghost" onClick={() => { if (playlists[0]) { addToPlaylist(playlists[0].id, p.id); toast('اتضافت في ' + playlists[0].name) } else toast('اعمل قائمة من مكتبتي الأول') }} aria-label="أضف لقائمة"><Ic.plus /></button>
         </div>
       </div>

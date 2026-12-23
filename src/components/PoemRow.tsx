@@ -10,9 +10,15 @@ export default function PoemRow({ p, i, queue, go }: { p: Poem; i?: number; queu
   const playing = player.id === p.id
   return (
     <div className={"row" + (playing ? " playing" : "")} data-id={p.id}>
-      <button className="pbtn" aria-label="تشغيل" onClick={e => { e.stopPropagation(); playing ? player.toggle() : player.play(p.id, queue) }}>
-        {playing && player.playing ? <Ic.pause /> : <Ic.play />}
-      </button>
+      {p.a ? (
+        <button className="pbtn" aria-label="تشغيل" onClick={e => { e.stopPropagation(); playing ? player.toggle() : player.play(p.id, queue) }}>
+          {playing && player.playing ? <Ic.pause /> : <Ic.play />}
+        </button>
+      ) : (
+        <a className="pbtn ghost" aria-label="افتح على يوتيوب" href={'https://www.youtube.com/watch?v=' + p.yt} target="_blank" rel="noreferrer" onClick={e => e.stopPropagation()}>
+          <Ic.ext />
+        </a>
+      )}
       <div className="meta" onClick={() => go('#/p/' + p.id)} style={{ cursor: 'pointer' }}>
         <b>{p.t}</b>
         <div className="sub">
