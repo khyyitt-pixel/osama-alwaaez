@@ -16,7 +16,7 @@ export default function Library({ go }: { go: (r: string) => void }) {
   return (
     <>
       <div className="top">
-        <div className="mark"><svg viewBox="0 0 24 24" fill="none" stroke="var(--gold2)" strokeWidth="1.4"><path d="M12 3c3.5 3 5.5 6 5.5 9S15.5 18 12 21c-3.5-3-5.5-6-5.5-9S8.5 6 12 3Z" /><circle cx="12" cy="12" r="1.6" fill="var(--gold2)" stroke="none" /></svg></div>
+        <div className="mark"><img src="/icons/icon-192.png" alt="أسامة الواعظ" /></div>
         <div className="brand"><b>مكتبتي</b><span>المفضلة وقوائم التشغيل</span></div>
       </div>
 
