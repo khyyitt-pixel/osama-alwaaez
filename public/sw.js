@@ -1,4 +1,4 @@
-const SHELL = 'waaez-shell-v2'
+const SHELL = 'waaez-shell-v3'
 const AUDIO = 'waaez-audio-v2'
 
 self.addEventListener('install', e => {
