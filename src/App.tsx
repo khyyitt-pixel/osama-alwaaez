@@ -14,7 +14,7 @@ import PlayerSheet from './components/PlayerSheet'
 import { Ic } from './components/Icons'
 
 const POEMS = (raw as Poem[]).filter(p => p.rel !== 0).sort((a, b) =>
-  (b.u - a.u) || a.p.localeCompare(b.p, 'ar') || a.t.localeCompare(b.t, 'ar'))
+  (b.u - a.u) || ((b.a ? 1 : 0) - (a.a ? 1 : 0)) || a.p.localeCompare(b.p, 'ar') || a.t.localeCompare(b.t, 'ar'))
 
 const ls = {
   get<T>(k: string, d: T): T { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) as T : d } catch { return d } },
