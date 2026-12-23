@@ -32,7 +32,7 @@ export default function Home({ go }: { go: (r: string) => void }) {
         <div className="mark">
           <svg viewBox="0 0 24 24" fill="none" stroke="var(--gold2)" strokeWidth="1.4"><path d="M12 3c3.5 3 5.5 6 5.5 9S15.5 18 12 21c-3.5-3-5.5-6-5.5-9S8.5 6 12 3Z" /><circle cx="12" cy="12" r="1.6" fill="var(--gold2)" stroke="none" /></svg>
         </div>
-        <div className="brand"><b className="wordmark">أنور زكريا</b><span>أسامة الواعظ · إلقاءات وقصائد</span></div>
+        <div className="brand"><b className="wordmark">أنور زكريا</b><span className="kunya"><i>أبو عائشة</i> · أسامة الواعظ</span></div>
         <div className="spacer" />
         <button className={'iconbtn' + (poet || meter ? ' on' : '')} onClick={() => setSheet(true)} aria-label="تصفية"><Ic.filter /></button>
       </div>
