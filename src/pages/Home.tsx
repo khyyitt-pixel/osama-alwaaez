@@ -64,6 +64,13 @@ export default function Home({ go }: { go: (r: string) => void }) {
         {(poet || meter) && <button className="chip on" onClick={() => { setPoet(''); setMeter('') }}>مسح التصفية <Ic.close style={{ width: 12, height: 12 }} /></button>}
       </div>
 
+      {cache.active && (
+        <div className="progressline" onClick={() => go('#/settings')}>
+          <span className="dotpulse" />
+          بيتجهّز للاستماع بدون نت · {arNum(cache.done)} من {arNum(poems.filter(p => p.a).length)}
+        </div>
+      )}
+
       <div className="sectionhead">
         <h2>{poet || meter ? [poet, meter].filter(Boolean).join(' · ') : only === 'fav' ? 'اللي بتحبه' : only === 'list' ? 'ليستتك' : 'الفهرس'}</h2>
         <span>{arNum(list.length)} قصيدة</span>

@@ -36,7 +36,7 @@ export default function App() {
   const [route, setRoute] = useState<Route>(parseHash())
   const [fav, setFav] = useState<string[]>(() => ls.get('waaez.fav', []))
   const [playlists, setPlaylists] = useState<Playlist[]>(() => ls.get('waaez.pl', []))
-  const [settings, setSettingsState] = useState<Settings>(() => ls.get('waaez.set', { wifiOnly: false, autoCache: true, rate: 1 }))
+  const [settings, setSettingsState] = useState<Settings>(() => ls.get('waaez.set', { wifiOnly: true, autoCache: true, rate: 1 }))
   const [recent, setRecent] = useState<{ id: string; at: number }[]>(() => ls.get('waaez.recent', []))
   const [cached, setCached] = useState<Set<string>>(new Set())
   const [texts, setTexts] = useState<Record<string, any> | null>(null)
