@@ -3,6 +3,7 @@ import { useApp } from '../lib/store'
 import { Ic } from '../components/Icons'
 import { arNum } from '../lib/text'
 import { appUrl, cancelHold, copyAppUrl, fire, get, holdTap, inWebview, subscribe, webviewName } from '../lib/install'
+import { CAP_BYTES } from '../lib/offline'
 
 export default function SettingsPage() {
   const { cache, settings, setSettings, clearCache, startCache, pauseCache, poems, user, cloudOn, signIn, signOutUser, syncing, toast } = useApp()
@@ -91,7 +92,7 @@ export default function SettingsPage() {
         <div className="progress"><i style={{ width: pct + '%' }} /></div>
         <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 11.5, color: 'var(--muted)' }}>
           <span>{cache.active ? 'بيتحمّل دلوقتي' : pct >= 100 ? 'كل حاجة على جهازك' : 'متوقف'} · {arNum(cache.done)} من {arNum(total)}</span>
-          <span>{mb.toFixed(0)} م.ب على الجهاز</span>
+          <span>{mb.toFixed(0)} م.ب على الجهاز · حد {arNum(Math.round(CAP_BYTES / 1048576))} م.ب</span>
         </div>
         {cache.active && cache.current && <p style={{ marginTop: 6, fontSize: 11.5, color: 'var(--gold2)' }}>بيتحمّل: {cache.current}</p>}
         <div style={{ marginTop: 12 }}>
