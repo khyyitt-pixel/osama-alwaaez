@@ -4,6 +4,10 @@ export const AUDIO_CACHE = 'waaez-audio-v2'
 const SHELL_CACHE = 'waaez-shell-v3'
 const PIN_KEY = 'waaez.pin'
 const USE_KEY = 'waaez.use'
+const SZ_KEY = 'waaez.sz'
+
+/** أقصى مساحة ياخدها الصوت على الجهاز */
+export const CAP_BYTES = 400 * 1024 * 1024
 
 export type Progress = { done: number; total: number; active: boolean; current: string }
 
@@ -38,6 +42,22 @@ export function pin(url: string) {
   if (p.includes(url)) return
   p.push(url)
   writeJson(PIN_KEY, p.slice(-400))
+}
+
+function sizes(): Record<string, number> { return readJson<Record<string, number>>(SZ_KEY, {}) }
+function setSize(url: string, bytes: number) {
+  const m = sizes()
+  m[url] = bytes
+  writeJson(SZ_KEY, m)
+}
+function dropSize(url: string) {
+  const m = sizes()
+  if (m[url] != null) { delete m[url]; writeJson(SZ_KEY, m) }
+}
+/** المساحة اللي الصوت واخدها على الجهاز فعلاً */
+export function storedBytes(): number {
+  const m = sizes()
+  return Object.keys(m).reduce((a, k) => a + (m[k] || 0), 0)
 }
 
 function uses(): Record<string, number> { return readJson<Record<string, number>>(USE_KEY, {}) }
@@ -95,13 +115,22 @@ async function evictSome(n: number): Promise<number> {
       .filter(v => !keep.has(v.url))
       .sort((a, b) => a.at - b.at)
       .slice(0, n)
-    for (const v of victims) await c.delete(v.url)
+    for (const v of victims) { await c.delete(v.url); dropSize(v.url) }
     return victims.length
   } catch { return 0 }
 }
 
-/** ميزانية المساحة: بنسيب فاضي للجهاز، ولو الفاضي قلّ بنفضّي الأقدم غير المحفوظ */
+/** ميزانية المساحة: سقف للصوت + بنسيب فاضي للجهاز، ولو ضاق بنفضّي الأقدم غير المحفوظ */
 async function ensureRoom(needBytes: number) {
+  // السقف: الصوت ما يعديش CAP_BYTES
+  let total = storedBytes()
+  let guard = 0
+  while (total + needBytes > CAP_BYTES && guard++ < 20) {
+    const freed = await evictSome(10)
+    if (!freed) break
+    total = storedBytes()
+  }
+  // الفاضي: بنسيب مساحة للجهاز
   try {
     const e = await navigator.storage?.estimate?.()
     if (!e || !e.quota) return
@@ -140,6 +169,7 @@ async function store(url: string, bytes = 0): Promise<boolean> {
     try {
       await c.put(url, res.clone())
       touch(url)
+      if (bytes) setSize(url, bytes)
       return true
     } catch {
       const freed = await evictSome(attempt === 0 ? 10 : 25)
@@ -188,6 +218,9 @@ export async function runQueue(poems: Poem[], opts: { wifiOnly: boolean; onDone?
   const order = withAudio.map(p => p.id)
   const pending = new Set(order)
   const already = await cachedIds(poems)
+  // لو فيه تسجيلات متخزّنة من قبل من غير حجم مسجّل، بنسجّل حجمها عشان حساب السقف يبقى صح
+  const sz = sizes()
+  withAudio.forEach(p => { if (already.has(p.id) && sz[p.a] == null && p.b) setSize(p.a, p.b) })
   let done = already.size
 
   emit({ total: order.length, active: true, done, current: '' })
