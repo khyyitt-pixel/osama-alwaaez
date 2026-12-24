@@ -70,6 +70,47 @@ export function cancelHold() { pending = false }
 
 export function clearPrompt() { emit({ evt: null }) }
 
+/** متصفحات جوه التطبيقات (ماسنجر، إنستجرام…) ما بتبعتش beforeinstallprompt وما بتثبّتش PWAs خالص */
+const WEBVIEWS: [RegExp, string][] = [
+  [/Messenger/i, 'ماسنجر'],
+  [/FBAN\/|FBAV\/|FB_IAB/i, 'فيسبوك'],
+  [/Instagram/i, 'إنستجرام'],
+  [/TikTok|musical_ly|BytedanceWebview|ByteLocale/i, 'تيك توك'],
+  [/LinkedInApp/i, 'لينكد إن'],
+  [/WhatsApp/i, 'واتساب'],
+  [/Twitter/i, 'إكس'],
+  [/Snapchat/i, 'سناب شات'],
+  [/Telegram/i, 'تليجرام'],
+]
+
+function ua(): string { try { return navigator.userAgent || '' } catch { return '' } }
+
+/** اسم التطبيق اللي فاتح جواه المتصفح، أو '' لو مش معروف */
+export function webviewName(): string {
+  const s = ua()
+  for (const [re, name] of WEBVIEWS) if (re.test(s)) return name
+  return ''
+}
+
+/** هل إحنا جوه متصفح تطبيق (ويب فيو) مش متصفح حقيقي؟ */
+export function inWebview(): boolean {
+  const s = ua()
+  if (WEBVIEWS.some(([re]) => re.test(s))) return true
+  return /\bwv\b/.test(s) && /Android/i.test(s)
+}
+
+export function appUrl(): string {
+  try { return location.origin + '/' } catch { return '' }
+}
+
+/** نسخ لينك التطبيق للحافظة. بيرجّع false لو المتصفح رفض، وبعدها بنوري اللينك نفسه. */
+export async function copyAppUrl(): Promise<boolean> {
+  try {
+    await navigator.clipboard.writeText(appUrl())
+    return true
+  } catch { return false }
+}
+
 let started = false
 export function initInstall() {
   if (started) return
