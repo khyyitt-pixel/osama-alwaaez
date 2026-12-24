@@ -87,17 +87,14 @@ export default function SettingsPage() {
 
       <div className="card">
         <h3>الاستماع بدون نت</h3>
-        <p>التطبيق بينزّل الإلقاءات على جهازك لوحده، من غير ما تدوس على حاجة، وبيبدأ بالقصايد اللي ليها تسجيل الأول.</p>
+        <p>الإلقاءات بتتخزّن على جهازك لوحدها، من غير ما تدوس على حاجة.</p>
         <div className="progress"><i style={{ width: pct + '%' }} /></div>
         <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 11.5, color: 'var(--muted)' }}>
           <span>{cache.active ? 'بيتحمّل دلوقتي' : pct >= 100 ? 'كل حاجة على جهازك' : 'متوقف'} · {arNum(cache.done)} من {arNum(total)}</span>
           <span>{mb.toFixed(0)} م.ب على الجهاز</span>
         </div>
         {cache.active && cache.current && <p style={{ marginTop: 6, fontSize: 11.5, color: 'var(--gold2)' }}>بيتحمّل: {cache.current}</p>}
-        <div style={{ display: 'flex', gap: 8, marginTop: 12 }}>
-          {cache.active
-            ? <button className="btn" onClick={pauseCache}>وقّف شوية</button>
-            : cache.done < total ? <button className="btn gold" onClick={startCache}>كمّل التحميل</button> : null}
+        <div style={{ marginTop: 12 }}>
           <button className="btn danger" onClick={clearCache}>امسح اللي متحمّل</button>
         </div>
       </div>
