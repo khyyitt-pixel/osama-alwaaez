@@ -5,7 +5,7 @@ import { Ic } from './Icons'
 import { arNum } from '../lib/text'
 
 export default function PoemRow({ p, i, queue, go }: { p: Poem; i?: number; queue: string[]; go: (r: string) => void }) {
-  const { isFav, toggleFav } = useApp()
+  const { isFav, toggleFav, cached } = useApp()
   const player = usePlayer()
   const playing = player.id === p.id
   return (
@@ -25,6 +25,12 @@ export default function PoemRow({ p, i, queue, go }: { p: Poem; i?: number; queu
           {p.m && <span>{p.m}</span>}
           {p.n ? <><i className="dot" /><span>{arNum(p.n)} بيت</span></> : null}
           {p.d && <><i className="dot" /><span>{p.d}</span></>}
+          {p.a && cached.has(p.id) && (
+            <span title="متاح بدون نت" aria-label="متاح بدون نت"
+              style={{ display: 'inline-flex', width: 12, height: 12, color: 'rgba(201,164,92,.7)', marginInlineStart: 2 }}>
+              <Ic.check style={{ width: 12, height: 12 }} />
+            </span>
+          )}
           {!p.a && <span className="badge off net" title="محتاجة اتصال بالنت — مش أوفلاين"><Ic.wifi /> نت</span>}
         </div>
       </div>
