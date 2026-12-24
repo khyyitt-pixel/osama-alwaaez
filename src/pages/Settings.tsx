@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { useApp } from '../lib/store'
 import { Ic } from '../components/Icons'
 import { arNum } from '../lib/text'
-import { cancelHold, fire, get, holdTap, subscribe } from '../lib/install'
+import { appUrl, cancelHold, copyAppUrl, fire, get, holdTap, inWebview, subscribe, webviewName } from '../lib/install'
 
 export default function SettingsPage() {
   const { cache, settings, setSettings, clearCache, startCache, pauseCache, poems, user, cloudOn, signIn, signOutUser, syncing, toast } = useApp()
@@ -12,6 +12,8 @@ export default function SettingsPage() {
   const [inst, setInst] = useState(() => get())
   const [instWait, setInstWait] = useState(false)
   const [instSteps, setInstSteps] = useState(false)
+  const [instCopied, setInstCopied] = useState(false)
+  const [instUrl, setInstUrl] = useState(false)
   const total = poems.filter(p => p.a).length
   const pct = total ? Math.round((cache.done / total) * 100) : 0
   const mb = (cache.bytes / (1024 * 1024))
@@ -23,6 +25,12 @@ export default function SettingsPage() {
   // نفس مسار زرار البيت: دوسة واحدة بتنفّذ نافذة التثبيت الحقيقية،
   // ولو المتصفح لسه ما جهّزهاش بنمسك الدوسة وننفّذها أول ما توصل،
   // وبعد ٨ ثواني من غير عرض بنوري الخطوات اليدوية بدل ما الزرار يفضل ساكت.
+  const copyLink = async () => {
+    const ok = await copyAppUrl()
+    if (ok) { setInstCopied(true); setTimeout(() => setInstCopied(false), 3000) }
+    else setInstUrl(true)
+  }
+
   const goInstall = async () => {
     if (isIOS && !inst.evt) { setInstSteps(true); return }
     if (!inst.evt) {
@@ -108,16 +116,28 @@ export default function SettingsPage() {
       {!inst.installed && (
         <div className="card">
           <h3>ثبّت التطبيق على الشاشة</h3>
-          <p>زي أي تطبيق: يفتح لوحده بدون شريط المتصفح، ويشتغل من غير نت.</p>
-          <div style={{ marginTop: 10 }}>
-            <button className="btn gold" style={{ width: '100%' }} onClick={goInstall}>{instWait ? '…' : 'ثبّت دلوقتي'}</button>
-          </div>
-          {instSteps && (
-            <p style={{ fontSize: 12, color: 'var(--muted)', marginTop: 8 }}>
-              {isIOS
-                ? 'من سفاري: دوس على زرار المشاركة ⤴ تحت، وبعدين «إضافة إلى الشاشة الرئيسية» → «إضافة».'
-                : 'من كروم: دوس على النقط التلاتة ⋮ فوق على اليمين، وبعدين «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية». ولو التطبيق متثبت عندك خلاص، افتحه من أيقونته على شاشتك.'}
-            </p>
+          {inWebview() ? (
+            <>
+              <p>{webviewName() ? 'إنت جوه متصفح ' + webviewName() : 'إنت جوه متصفح تطبيق'}، ومش بيثبّت تطبيقات. انسخ اللينك وافتحه في كروم.</p>
+              <button className="btn gold" style={{ width: '100%', marginTop: 10 }} onClick={copyLink}>{instCopied ? 'اتنسخ ✓' : 'انسخ اللينك'}</button>
+              {instUrl && (
+                <p dir="ltr" style={{ fontSize: 12, color: 'var(--muted)', marginTop: 8, textAlign: 'left', wordBreak: 'break-all' }}>{appUrl()}</p>
+              )}
+            </>
+          ) : (
+            <>
+              <p>زي أي تطبيق: يفتح لوحده بدون شريط المتصفح، ويشتغل من غير نت.</p>
+              <div style={{ marginTop: 10 }}>
+                <button className="btn gold" style={{ width: '100%' }} onClick={goInstall}>{instWait ? '…' : 'ثبّت دلوقتي'}</button>
+              </div>
+              {instSteps && (
+                <p style={{ fontSize: 12, color: 'var(--muted)', marginTop: 8 }}>
+                  {isIOS
+                    ? 'من سفاري: دوس على زرار المشاركة ⤴ تحت، وبعدين «إضافة إلى الشاشة الرئيسية» → «إضافة».'
+                    : 'كروم ما عرضش نافذة التثبيت لسه. اعمل تحديث للصفحة (اسحب لتحت) وجرّب تاني.'}
+                </p>
+              )}
+            </>
           )}
         </div>
       )}
