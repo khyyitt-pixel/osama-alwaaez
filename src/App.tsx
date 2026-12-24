@@ -4,7 +4,7 @@ import type { Poem } from './lib/types'
 import { AppCtx, Playlist, Settings, useApp } from './lib/store'
 import { PlayerProvider, usePlayer } from './lib/player'
 import { cloudEnabled, ensureSession, pullFavorites, pushFavorite, pullState, pushState, signInWithEmail, signOut } from './lib/cloud'
-import { cachedCount, cachedIds, clearAudio, estimate, onProgress, pauseQueue, resumeQueue, runQueue } from './lib/offline'
+import { cachedCount, cachedIds, clearAudio, estimate, onProgress, pauseQueue, pinPlayed, resumeQueue, runQueue } from './lib/offline'
 import Home from './pages/Home'
 import PoemPage from './pages/PoemPage'
 import Library from './pages/Library'
@@ -208,6 +208,8 @@ export default function App() {
     <AppCtx.Provider value={value}>
       <PlayerProvider poems={POEMS} byId={BY} onPlay={id => {
         setRecent(r => { const n = [{ id, at: Date.now() }, ...r.filter(x => x.id !== id)].slice(0, 30); ls.set('waaez.recent', n); return n })
+        // اللي اتشغّل بيتحفظ على الجهاز ويفضل، حتى لو المساحة ضاقت بعدين
+        pinPlayed(BY[id]).then(() => setCached(s => new Set(s).add(id))).catch(() => {})
       }}>
         <Shell route={route} go={go} online={online} />
         {toastMsg && <div className="toast">{toastMsg}</div>}
