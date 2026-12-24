@@ -1,13 +1,14 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { useApp } from '../lib/store'
 import { useFiltered } from '../lib/filter'
 import PoemRow from '../components/PoemRow'
 import { Ic } from '../components/Icons'
 import InstallBar from '../components/InstallBar'
 import { arNum } from '../lib/text'
+import { setPriority } from '../lib/offline'
 
 export default function Home({ go }: { go: (r: string) => void }) {
-  const { poems, fav, cache } = useApp()
+  const { poems, fav, cache, cached } = useApp()
   const [q, setQ] = useState('')
   const [only, setOnly] = useState<'all' | 'list' | 'fav' | 'audio'>('all')
   const [poet, setPoet] = useState('')
@@ -25,6 +26,11 @@ export default function Home({ go }: { go: (r: string) => void }) {
     return Object.entries(m).sort((a, b) => b[1] - a[1])
   }, [poems])
   const queue = list.map(p => p.id)
+  const listAudio = list.filter(p => p.a).length
+  const listStored = list.filter(p => p.a && cached.has(p.id)).length
+
+  // اللي باصص عليه دلوقتي بيتخزّن الأول، بعده المفضلة، والباقي بالترتيب — من غير أي زرار
+  useEffect(() => { setPriority([...list.map(p => p.id), ...fav]) }, [q, poet, meter, only, fav.length])
 
   return (
     <>
@@ -67,10 +73,10 @@ export default function Home({ go }: { go: (r: string) => void }) {
         {(poet || meter) && <button className="chip on" onClick={() => { setPoet(''); setMeter('') }}>مسح التصفية <Ic.close style={{ width: 12, height: 12 }} /></button>}
       </div>
 
-      {cache.active && (
+      {listAudio > 0 && listStored < listAudio && (
         <div className="progressline" onClick={() => go('#/settings')}>
           <span className="dotpulse" />
-          بيتجهّز للاستماع بدون نت · {arNum(cache.done)} من {arNum(poems.filter(p => p.a).length)}
+          {arNum(listStored)} من {arNum(listAudio)} متاح بدون نت
         </div>
       )}
 
@@ -89,7 +95,6 @@ export default function Home({ go }: { go: (r: string) => void }) {
           <p>جرّب كلمة تانية، أو امسح التصفية.</p>
         </div>
       )}
-      <p className="hint">كل قصيدة بتتحمّل على جهازك أول ما تفتح التطبيق، وتشتغل بعد كده بدون نت.</p>
 
       {sheet && (
         <div className="sheetwrap">
